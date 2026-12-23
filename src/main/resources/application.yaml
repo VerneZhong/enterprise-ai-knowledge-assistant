@@ -3,13 +3,15 @@ spring:
     name: enterprise-ai-knowledge-assistant
   datasource:
     driver-class-name: org.postgresql.Driver
-    url: jdbc:postgresql://localhost:5432/enterprise_ai_knowledge_assistant
-    username: postgres
-    password: reservation
+    url: jdbc:postgresql://localhost:5432/knowledge_db
+    username: knowledge
+    password: knowledge123
     hikari:
       maximum-pool-size: 10
       minimum-idle: 2
       connection-timeout: 30000
+  jpa:
+    open-in-view: false
   ai:
     openai:
       api-key: YOUR_OPENAI_API_KEY
