@@ -1,12 +1,5 @@
 package com.verne.knowledge.service;
 
-/**
- * KnowledgeDocumentServiceImpl
- *
- * @author Verne
- * @since 2026-12-24
- */
-
 import com.verne.knowledge.entity.KnowledgeDocument;
 import com.verne.knowledge.enums.DocumentFileType;
 import com.verne.knowledge.enums.DocumentStatus;

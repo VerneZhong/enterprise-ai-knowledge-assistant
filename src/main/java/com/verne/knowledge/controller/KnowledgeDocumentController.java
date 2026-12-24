@@ -1,0 +1,89 @@
+package com.verne.knowledge.controller;
+
+import com.verne.knowledge.web.dto.CreateDocumentRequest;
+import com.verne.knowledge.web.dto.DocumentResponse;
+import com.verne.knowledge.web.dto.UpdateDocumentRequest;
+import com.verne.knowledge.entity.KnowledgeDocument;
+import com.verne.knowledge.service.KnowledgeDocumentService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.NoSuchElementException;
+
+/**
+ * KnowledgeDocumentController
+ *
+ * @author Verne
+ * @since 2026-12-24
+ */
+@Validated
+@RestController
+@RequestMapping("/api/documents")
+@RequiredArgsConstructor
+public class KnowledgeDocumentController {
+    private final KnowledgeDocumentService documentService;
+
+    @PostMapping
+    public ResponseEntity<DocumentResponse> create(@Valid @RequestBody CreateDocumentRequest request) {
+        KnowledgeDocument doc = new KnowledgeDocument();
+        doc.setTitle(request.title());
+        doc.setFileName(request.fileName());
+        doc.setFileType(request.fileType());
+
+        KnowledgeDocument saved = documentService.create(doc);
+        return ResponseEntity.status(HttpStatus.CREATED).body(DocumentResponse.from(saved));
+    }
+
+    @GetMapping("/{id}")
+    public DocumentResponse getById(@PathVariable @Positive(message = "id must be positive") Long id) {
+        KnowledgeDocument doc = documentService.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Document not found: " + id));
+        return DocumentResponse.from(doc);
+    }
+
+    @GetMapping
+    public Page<DocumentResponse> page(
+            @RequestParam(required = false) String status,
+            @PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
+    ) {
+        return documentService.pageDocuments(status, pageable).map(DocumentResponse::from);
+    }
+
+    @PutMapping("/{id}")
+    public DocumentResponse update(
+            @PathVariable @Positive(message = "id must be positive") Long id,
+            @Valid @RequestBody UpdateDocumentRequest request
+    ) {
+        KnowledgeDocument patch = new KnowledgeDocument();
+        patch.setTitle(request.title() == null ? null : request.title().trim());
+        patch.setFileName(request.fileName() == null ? null : request.fileName().trim());
+        patch.setFileType(request.fileType());
+        patch.setStatus(request.status());
+        return DocumentResponse.from(documentService.update(id, patch));
+    }
+
+    @PatchMapping("/{id}/status")
+    public DocumentResponse updateStatus(
+            @PathVariable @Positive(message = "id must be positive") Long id,
+            @RequestParam @NotBlank(message = "status must not be blank") String status
+    ) {
+        return DocumentResponse.from(documentService.updateStatus(id, status));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        documentService.softDelete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+}

@@ -22,3 +22,22 @@ COMMENT ON COLUMN documents.status IS '处理状态';
 COMMENT ON COLUMN documents.created_at IS '创建时间';
 COMMENT ON COLUMN documents.updated_at IS '更新时间';
 COMMENT ON COLUMN documents.deleted IS '删除标识（false=正常，true=已删除）';
+
+-- 1. 插入 12 条测试数据（含正常状态、失败状态、已删除记录）
+INSERT INTO documents (title, file_name, file_type, status, created_at, updated_at, deleted)
+VALUES
+    ('2026年员工报销制度', 'expense-policy-2026.pdf', 'PDF', 'INDEXED', NOW() - INTERVAL '10 days', NOW() - INTERVAL '9 days', FALSE),
+    ('IT资产领用与归还规范', 'it-asset-guide.docx', 'DOCX', 'INDEXED', NOW() - INTERVAL '9 days', NOW() - INTERVAL '8 days', FALSE),
+    ('知识库接入排障手册', 'rag-troubleshooting.md', 'MD', 'INDEXED', NOW() - INTERVAL '8 days', NOW() - INTERVAL '7 days', FALSE),
+    ('Q4销售指标明细表', 'q4-sales-metrics.xlsx', 'XLSX', 'PARSING', NOW() - INTERVAL '3 days', NOW() - INTERVAL '2 hours', FALSE),
+    ('客服工单导出样本', 'tickets-sample.csv', 'CSV', 'PARSING', NOW() - INTERVAL '2 days', NOW() - INTERVAL '30 minutes', FALSE),
+    ('新员工入职培训清单', 'onboarding-checklist.txt', 'TXT', 'UPLOADED', NOW() - INTERVAL '1 day', NOW() - INTERVAL '1 day', FALSE),
+    ('法务合同模板V3', 'contract-v3.pdf', 'PDF', 'UPLOADED', NOW() - INTERVAL '6 hours', NOW() - INTERVAL '6 hours', FALSE),
+    ('加密财务年报（待解锁）', 'annual-report-encrypted.pdf', 'PDF', 'FAILED', NOW() - INTERVAL '4 days', NOW() - INTERVAL '3 days', FALSE),
+    ('损坏的旧版架构图说明', 'legacy-arch-notes.docx', 'DOCX', 'FAILED', NOW() - INTERVAL '5 days', NOW() - INTERVAL '4 days', FALSE),
+    ('历史差旅补贴标准', 'travel-2024.pdf', 'PDF', 'INDEXED', NOW() - INTERVAL '30 days', NOW() - INTERVAL '25 days', TRUE),
+    ('废弃接口联调记录', 'api-debug-old.txt', 'TXT', 'FAILED', NOW() - INTERVAL '20 days', NOW() - INTERVAL '18 days', TRUE),
+    ('未命名草稿文件', 'draft-01.md', 'MD', 'UPLOADED', NOW() - INTERVAL '12 days', NOW() - INTERVAL '12 days', TRUE);
+
+-- 2. 若 SQL 中显式指定了 id，执行下面这句校准序列（当前未指定 id，仅作备用参考）
+SELECT setval(pg_get_serial_sequence('documents', 'id'), COALESCE((SELECT MAX(id) FROM documents), 1), TRUE);

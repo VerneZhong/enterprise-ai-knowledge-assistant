@@ -6,13 +6,6 @@ package com.verne.knowledge.enums;
  * @author Verne
  * @since 2026-12-24
  */
-
-/**
- * DocumentFileType
- *
- * @author Verne
- * @since 2026-12-24
- */
 public enum DocumentFileType {
     PDF,
     DOCX,
