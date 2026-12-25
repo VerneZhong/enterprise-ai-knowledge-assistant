@@ -1,4 +1,4 @@
-package com.verne.knowledge.service;
+package com.verne.knowledge.storage;
 
 
 import com.verne.knowledge.entity.KnowledgeDocument;

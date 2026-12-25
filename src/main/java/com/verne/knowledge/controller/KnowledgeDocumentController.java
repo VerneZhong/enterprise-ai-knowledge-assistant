@@ -1,6 +1,6 @@
 package com.verne.knowledge.controller;
 
-import com.verne.knowledge.service.DocumentUploadService;
+import com.verne.knowledge.storage.DocumentUploadService;
 import com.verne.knowledge.web.dto.CreateDocumentRequest;
 import com.verne.knowledge.web.dto.DocumentResponse;
 import com.verne.knowledge.web.dto.UpdateDocumentRequest;

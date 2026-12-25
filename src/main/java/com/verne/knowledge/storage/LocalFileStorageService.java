@@ -1,6 +1,7 @@
-package com.verne.knowledge.service;
+package com.verne.knowledge.storage;
 
 import com.verne.knowledge.enums.DocumentFileType;
+import com.verne.knowledge.util.FileUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -13,8 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
-import java.util.Locale;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -26,16 +25,13 @@ import java.util.UUID;
 @Service
 @ConditionalOnProperty(name = "app.storage.provider", havingValue = "local", matchIfMissing = true)
 public class LocalFileStorageService implements FileStorageService {
-    private static final Set<String> DOCX_CONTENT_TYPES = Set.of(
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "application/octet-stream"
-    );
+
 
     private final Path rootLocation;
     private final long maxFileSizeBytes;
 
     public LocalFileStorageService(@Value("${app.storage.local-dir:./storage/documents}") Path rootLocation,
-                                  @Value("${app.storage.max-file-size-bytes:20971520}") long maxFileSizeBytes) {
+                                   @Value("${app.storage.max-file-size-bytes:20971520}") long maxFileSizeBytes) {
         this.rootLocation = rootLocation;
         this.maxFileSizeBytes = maxFileSizeBytes;
     }
@@ -49,15 +45,15 @@ public class LocalFileStorageService implements FileStorageService {
         }
 
         String rawName = StringUtils.cleanPath(file.getOriginalFilename() == null ? "" : file.getOriginalFilename());
-        String ext = extractExtension(rawName);
-        DocumentFileType fileType = resolveAndValidateType(ext, file.getContentType());
+        String ext = FileUtils.extractExtension(rawName);
+        DocumentFileType fileType = FileUtils.resolveAndValidateType(ext, file.getContentType());
 
         Path docDir = rootLocation.resolve(String.valueOf(documentId)).normalize();
-        ensureInsideRoot(docDir, rootLocation);
+        FileUtils.ensureInsideRoot(docDir, rootLocation);
 
         String storedName = UUID.randomUUID() + "." + ext;
         Path target = docDir.resolve(storedName).normalize();
-        ensureInsideRoot(target, docDir);
+        FileUtils.ensureInsideRoot(target, docDir);
 
         try {
             Files.createDirectories(docDir);
@@ -85,39 +81,4 @@ public class LocalFileStorageService implements FileStorageService {
         }
     }
 
-
-    private String extractExtension(String fileName) {
-        int dot = fileName.lastIndexOf('.');
-        if (dot < 0 || dot == fileName.length() - 1) {
-            throw new IllegalArgumentException("File must have a valid extension (pdf or docx)");
-        }
-        return fileName.substring(dot + 1).toLowerCase(Locale.ROOT);
-    }
-
-    private DocumentFileType resolveAndValidateType(String ext, String contentType) {
-        String normalizedCt = contentType == null ? "" : contentType.toLowerCase(Locale.ROOT);
-        return switch (ext) {
-            case "pdf" -> {
-                if (!normalizedCt.isBlank()
-                        && !"application/pdf".equals(normalizedCt)
-                        && !"application/octet-stream".equals(normalizedCt)) {
-                    throw new IllegalArgumentException("Invalid Content-Type for PDF: " + contentType);
-                }
-                yield DocumentFileType.PDF;
-            }
-            case "docx" -> {
-                if (!normalizedCt.isBlank() && !DOCX_CONTENT_TYPES.contains(normalizedCt)) {
-                    throw new IllegalArgumentException("Invalid Content-Type for DOCX: " + contentType);
-                }
-                yield DocumentFileType.DOCX;
-            }
-            default -> throw new IllegalArgumentException("Unsupported file type: ." + ext + " (only PDF and DOCX are allowed)");
-        };
-    }
-
-    private void ensureInsideRoot(Path candidate, Path base) {
-        if (!candidate.startsWith(base)) {
-            throw new IllegalArgumentException("Invalid storage path");
-        }
-    }
 }

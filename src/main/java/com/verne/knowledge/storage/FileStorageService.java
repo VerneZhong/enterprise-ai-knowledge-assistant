@@ -1,4 +1,4 @@
-package com.verne.knowledge.service;
+package com.verne.knowledge.storage;
 
 import com.verne.knowledge.enums.DocumentFileType;
 import org.springframework.web.multipart.MultipartFile;

@@ -25,3 +25,9 @@ app:
     provider: local
     local-dir: ./storage/documents
     max-file-size-bytes: 20971520
+    s3:
+      bucket-name: enterprise-ai-documents
+      prefix: documents
+      region: ap-northeast-1
+      endpoint-override:
+      path-style-access: false
