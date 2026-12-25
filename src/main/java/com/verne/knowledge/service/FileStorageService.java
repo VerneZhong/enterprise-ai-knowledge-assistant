@@ -1,0 +1,25 @@
+package com.verne.knowledge.service;
+
+import com.verne.knowledge.enums.DocumentFileType;
+import org.springframework.web.multipart.MultipartFile;
+
+/**
+ * 存储接口 FileStorageService
+ *
+ * @author Verne
+ * @since 2026-12-25
+ */
+public interface FileStorageService {
+
+    StoredFile store(Long documentId, MultipartFile file);
+
+    void deleteQuietly(String storageKey);
+
+    record StoredFile(
+            String originalFileName,
+            String storageKey,
+            DocumentFileType fileType,
+            long sizeBytes
+    ) {
+    }
+}

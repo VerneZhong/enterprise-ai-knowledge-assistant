@@ -22,5 +22,6 @@ spring:
 
 app:
   storage:
+    provider: local
     local-dir: ./storage/documents
     max-file-size-bytes: 20971520

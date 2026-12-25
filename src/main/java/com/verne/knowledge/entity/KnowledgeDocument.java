@@ -27,6 +27,9 @@ public class KnowledgeDocument {
     @Column(name = "file_type", nullable = false, length = 32)
     private DocumentFileType fileType;
 
+    @Column(name = "storage_path", nullable = false)
+    private String storagePath;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 32)
     private DocumentStatus status = DocumentStatus.UPLOADED;

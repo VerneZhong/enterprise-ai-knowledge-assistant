@@ -1,5 +1,6 @@
 package com.verne.knowledge.controller;
 
+import com.verne.knowledge.service.DocumentUploadService;
 import com.verne.knowledge.web.dto.CreateDocumentRequest;
 import com.verne.knowledge.web.dto.DocumentResponse;
 import com.verne.knowledge.web.dto.UpdateDocumentRequest;
@@ -14,9 +15,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.NoSuchElementException;
 
@@ -32,6 +35,7 @@ import java.util.NoSuchElementException;
 @RequiredArgsConstructor
 public class KnowledgeDocumentController {
     private final KnowledgeDocumentService documentService;
+    private final DocumentUploadService documentUploadService;
 
     @PostMapping
     public ResponseEntity<DocumentResponse> create(@Valid @RequestBody CreateDocumentRequest request) {
@@ -86,4 +90,11 @@ public class KnowledgeDocumentController {
         return ResponseEntity.noContent().build();
     }
 
+    @PostMapping(value = "/{id}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public DocumentResponse upload(
+            @PathVariable @Positive(message = "id must be positive") Long id,
+            @RequestParam("file") MultipartFile file
+    ) {
+        return DocumentResponse.from(documentUploadService.upload(id, file));
+    }
 }
