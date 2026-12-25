@@ -41,3 +41,28 @@ VALUES
 
 -- 2. 若 SQL 中显式指定了 id，执行下面这句校准序列（当前未指定 id，仅作备用参考）
 SELECT setval(pg_get_serial_sequence('documents', 'id'), COALESCE((SELECT MAX(id) FROM documents), 1), TRUE);
+
+
+-- 1. 启用 pgvector 扩展（视数据库权限，部分托管库需提前在控制台开启）
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
+-- 2. Spring AI PgVectorStore 默认表结构
+CREATE TABLE IF NOT EXISTS vector_store (
+                                            id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                                            content   TEXT,
+                                            metadata  JSONB,
+                                            embedding VECTOR(1536) -- 按实际 Embedding 模型维度修改，如 1024 / 1536 / 3072
+);
+
+-- 3. 向量检索索引（HNSW 适合召回率与查询延迟平衡；数据量极小时也可先不建或用 IVFFlat）
+CREATE INDEX IF NOT EXISTS vector_store_embedding_hnsw_idx
+    ON vector_store
+        USING hnsw (embedding vector_cosine_ops);
+
+-- 4. metadata 常用过滤索引（如按 document_id、file_name、page 筛选）
+CREATE INDEX IF NOT EXISTS vector_store_metadata_gin_idx
+    ON vector_store
+        USING gin (metadata);
+
+select * from vector_store;

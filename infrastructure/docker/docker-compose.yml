@@ -2,6 +2,7 @@ services:
   postgres:
     image: pgvector/pgvector:pg17
     container_name: knowledge-postgres
+    restart: unless-stopped
     environment:
       POSTGRES_DB: knowledge_db
       POSTGRES_USER: knowledge
