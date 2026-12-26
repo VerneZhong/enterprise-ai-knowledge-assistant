@@ -32,7 +32,9 @@ public class LocalFileStorageService implements FileStorageService {
 
     public LocalFileStorageService(@Value("${app.storage.local-dir:./storage/documents}") Path rootLocation,
                                    @Value("${app.storage.max-file-size-bytes:20971520}") long maxFileSizeBytes) {
-        this.rootLocation = rootLocation;
+        this.rootLocation = rootLocation
+                .toAbsolutePath()
+                .normalize();
         this.maxFileSizeBytes = maxFileSizeBytes;
     }
 
@@ -61,6 +63,12 @@ public class LocalFileStorageService implements FileStorageService {
                 Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException ex) {
+            // 文件复制失败时清理残留文件
+            try {
+                Files.deleteIfExists(target);
+            } catch (IOException cleanupException) {
+                ex.addSuppressed(cleanupException);
+            }
             throw new IllegalStateException("Failed to save uploaded file for document " + documentId, ex);
         }
 

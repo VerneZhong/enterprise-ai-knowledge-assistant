@@ -13,9 +13,5 @@ import jakarta.validation.constraints.Size;
 public record CreateDocumentRequest(
         @NotBlank(message = "title must not be blank")
         @Size(max = 255, message = "title must be at most 255 characters")
-        String title,
-        @NotBlank(message = "fileName must not be blank")
-        @Size(max = 255, message = "fileName must be at most 255 characters")
-        String fileName,
-        DocumentFileType fileType) {
+        String title) {
 }

@@ -20,14 +20,14 @@ public class KnowledgeDocument {
     @Column(nullable = false)
     private String title;
 
-    @Column(name = "file_name", nullable = false)
+    @Column(name = "file_name")
     private String fileName;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "file_type", nullable = false, length = 32)
+    @Column(name = "file_type", length = 32)
     private DocumentFileType fileType;
 
-    @Column(name = "storage_path", nullable = false)
+    @Column(name = "storage_path")
     private String storagePath;
 
     @Enumerated(EnumType.STRING)
@@ -42,6 +42,10 @@ public class KnowledgeDocument {
 
     @Column(nullable = false)
     private Boolean deleted = false;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 
     @PrePersist
     protected void onCreate() {

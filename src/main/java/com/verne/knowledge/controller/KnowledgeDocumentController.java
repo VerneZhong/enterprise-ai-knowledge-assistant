@@ -41,8 +41,6 @@ public class KnowledgeDocumentController {
     public ResponseEntity<DocumentResponse> create(@Valid @RequestBody CreateDocumentRequest request) {
         KnowledgeDocument doc = new KnowledgeDocument();
         doc.setTitle(request.title());
-        doc.setFileName(request.fileName());
-        doc.setFileType(request.fileType());
 
         KnowledgeDocument saved = documentService.create(doc);
         return ResponseEntity.status(HttpStatus.CREATED).body(DocumentResponse.from(saved));
@@ -70,9 +68,6 @@ public class KnowledgeDocumentController {
     ) {
         KnowledgeDocument patch = new KnowledgeDocument();
         patch.setTitle(request.title() == null ? null : request.title().trim());
-        patch.setFileName(request.fileName() == null ? null : request.fileName().trim());
-        patch.setFileType(request.fileType());
-        patch.setStatus(request.status());
         return DocumentResponse.from(documentService.update(id, patch));
     }
 
@@ -85,7 +80,7 @@ public class KnowledgeDocumentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable @Positive Long id) {
         documentService.softDelete(id);
         return ResponseEntity.noContent().build();
     }

@@ -16,6 +16,9 @@ CREATE INDEX idx_documents_active_status_created
     ON documents (status, created_at DESC)
     WHERE deleted = FALSE;
 
+ALTER TABLE documents
+    ADD COLUMN version BIGINT NOT NULL DEFAULT 0;
+
 -- 3. 表与字段注释
 COMMENT ON TABLE documents IS '知识库文档主表';
 COMMENT ON COLUMN documents.id IS '主键';
@@ -27,6 +30,7 @@ COMMENT ON COLUMN documents.storage_path IS '文件存储路径';
 COMMENT ON COLUMN documents.created_at IS '创建时间';
 COMMENT ON COLUMN documents.updated_at IS '更新时间';
 COMMENT ON COLUMN documents.deleted IS '删除标识（false=正常，true=已删除）';
+COMMENT ON COLUMN documents.version IS '版本号';
 
 -- 4. 插入 12 条测试数据（含正常状态、失败状态、已删除记录）
 INSERT INTO documents (

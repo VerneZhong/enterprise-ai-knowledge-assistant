@@ -1,9 +1,7 @@
 package com.verne.knowledge.service;
 
-import com.verne.knowledge.enums.DocumentFileType;
-
-import java.io.InputStream;
-import java.util.List;
+import java.nio.file.Path;
+import java.util.Map;
 
 /**
  * 解析器抽象 DocumentParser
@@ -12,19 +10,12 @@ import java.util.List;
  * @since 2026-12-25
  */
 public interface DocumentParser {
-    boolean supports(DocumentFileType fileType);
-
-    ParsedDocument parse(InputStream inputStream, String fileName);
+    ParsedDocument parse(Path filePath);
 
     record ParsedDocument(
-            String fullText,
-            List<ParsedPage> pages
-    ) {
-    }
-
-    record ParsedPage(
-            int pageNumber,
-            String text
+            String text,
+            String contentType,
+            Map<String, Object> metadata
     ) {
     }
 }
