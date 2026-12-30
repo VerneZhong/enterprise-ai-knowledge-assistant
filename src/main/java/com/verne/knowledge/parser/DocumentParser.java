@@ -1,5 +1,6 @@
 package com.verne.knowledge.parser;
 
+import java.io.InputStream;
 import java.nio.file.Path;
 
 /**
@@ -12,8 +13,9 @@ public interface DocumentParser {
     /**
      * 解析文档文件，返回解析结果。
      *
-     * @param filePath 文档文件路径
+     * @param inputStream 文档输入流
+     * @param fileName 文档文件名
      * @return 解析结果
      */
-    ParsedDocument parse(Path filePath);
+    ParsedDocument parse(InputStream inputStream, String fileName);
 }

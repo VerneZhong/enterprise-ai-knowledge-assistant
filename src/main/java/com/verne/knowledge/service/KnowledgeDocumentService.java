@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 import java.util.Optional;
 
 /**
- * DocumentService
+ * KnowledgeDocumentService
  *
  * @author Verne
  * @since 2026-12-24

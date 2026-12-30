@@ -10,10 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.nio.file.*;
 import java.util.UUID;
 
 /**
@@ -86,6 +83,23 @@ public class LocalFileStorageService implements FileStorageService {
             }
         } catch (IOException ignored) {
             // 补偿清理失败不影响主异常抛出
+        }
+    }
+
+    @Override
+    public InputStream load(String storageKey) {
+        if (!StringUtils.hasText(storageKey)) {
+            throw new IllegalArgumentException("Storage key must not be empty");
+        }
+
+        Path path = rootLocation.resolve(storageKey).normalize();
+
+        FileUtils.ensureInsideRoot(path, rootLocation);
+
+        try {
+            return Files.newInputStream(path);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load file: " + storageKey, e);
         }
     }
 

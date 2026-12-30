@@ -2,7 +2,6 @@ package com.verne.knowledge.parser;
 
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.exception.TikaException;
-import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.parser.AutoDetectParser;
@@ -12,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.xml.sax.SAXException;
 
 import java.io.IOException;
-import java.nio.file.Path;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -30,30 +29,30 @@ public class TikaDocumentParser implements DocumentParser {
     private final AutoDetectParser parser = new AutoDetectParser();
 
     @Override
-    public ParsedDocument parse(Path filePath) {
-        if (filePath == null) {
-            throw new IllegalArgumentException("filePath must not be null");
+    public ParsedDocument parse(InputStream inputStream, String fileName) {
+        if (inputStream == null) {
+            throw new IllegalArgumentException("inputStream must not be null");
         }
 
         // 创建 Metadata 对象，用于存储文档的元数据
         Metadata metadata = new Metadata();
 
         // 帮助Tika识别文件类型
-        metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, filePath.getFileName().toString());
+        metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, fileName);
 
         // -1 表示不限制提取文本的字符数
         BodyContentHandler handler = new BodyContentHandler(-1);
 
         // 使用 TikaInputStream 读取文件内容，并进行解析
-        try (TikaInputStream input = TikaInputStream.get(filePath)) {
+        try {
 
-            parser.parse(input, handler, metadata, new ParseContext());
+            parser.parse(inputStream, handler, metadata, new ParseContext());
 
             String text = handler.toString().trim();
 
             if (text.isBlank()) {
                 throw new IllegalStateException(
-                        "No text content extracted from file: " + filePath
+                        "No text content extracted from file: " + fileName
                 );
             }
 
@@ -64,8 +63,8 @@ public class TikaDocumentParser implements DocumentParser {
             return new ParsedDocument(text, contentType, metadataMap, text.length());
 
         } catch (IOException | SAXException | TikaException ex) {
-            log.error("Failed to parse document: {}", filePath, ex);
-            throw new IllegalStateException("Failed to parse document: " + filePath, ex);
+            log.error("Failed to parse document: {}", fileName, ex);
+            throw new IllegalStateException("Failed to parse document: " + fileName, ex);
         }
     }
 

@@ -7,13 +7,15 @@ package com.verne.knowledge.enums;
  * @since 2026-12-24
  */
 public enum DocumentStatus {
-    // 草稿
+    // 文档已创建但未上传
     DRAFT,
-    // 已上传 / 待处理
+    // 已上传
     UPLOADED,
-    // 解析与向量化中
+    // 正在解析
     PARSING,
-    // 已入库可检索
+    // 文本解析完成
+    PARSED,
+    // 已完成向量索引
     INDEXED,
     // 处理失败
     FAILED;
@@ -26,7 +28,8 @@ public enum DocumentStatus {
         return switch (this) {
             case DRAFT -> target == UPLOADED;
             case UPLOADED -> target == PARSING || target == FAILED;
-            case PARSING -> target == INDEXED || target == FAILED;
+            case PARSING -> target == PARSED || target == FAILED;
+            case PARSED -> target == INDEXED || target == FAILED;
             case FAILED -> target == PARSING;
             case INDEXED -> false;
         };

@@ -1,5 +1,6 @@
 package com.verne.knowledge.controller;
 
+import com.verne.knowledge.service.KnowledgeDocumentProcessingService;
 import com.verne.knowledge.storage.DocumentUploadService;
 import com.verne.knowledge.web.dto.CreateDocumentRequest;
 import com.verne.knowledge.web.dto.DocumentResponse;
@@ -36,6 +37,7 @@ import java.util.NoSuchElementException;
 public class KnowledgeDocumentController {
     private final KnowledgeDocumentService documentService;
     private final DocumentUploadService documentUploadService;
+    private final KnowledgeDocumentProcessingService documentProcessingService;
 
     @PostMapping
     public ResponseEntity<DocumentResponse> create(@Valid @RequestBody CreateDocumentRequest request) {
@@ -91,5 +93,11 @@ public class KnowledgeDocumentController {
             @RequestParam("file") MultipartFile file
     ) {
         return DocumentResponse.from(documentUploadService.upload(id, file));
+    }
+
+    @PostMapping("/{id}/process")
+    public ResponseEntity<Void> process(@PathVariable @Positive Long id) {
+        documentProcessingService.process(id);
+        return ResponseEntity.accepted().build();
     }
 }

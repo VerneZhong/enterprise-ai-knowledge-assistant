@@ -11,8 +11,11 @@ import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.core.exception.SdkException;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
+import java.io.InputStream;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -90,6 +93,27 @@ public class S3FileStorageService implements FileStorageService {
             s3Client.deleteObject(deleteRequest);
         } catch (SdkException ex) {
             log.warn("Failed to delete S3 object during cleanup, key={}", storageKey, ex);
+        }
+    }
+
+    @Override
+    public InputStream load(String storageKey) {
+        if (!StringUtils.hasText(storageKey)) {
+            throw new IllegalArgumentException("Storage key must not be empty");
+        }
+
+        GetObjectRequest request = GetObjectRequest.builder()
+                .bucket(bucket)
+                .key(storageKey)
+                .build();
+
+        try {
+            return s3Client.getObject(request);
+        } catch (S3Exception ex) {
+            throw new IllegalStateException(
+                    "Failed to load file from S3: " + storageKey,
+                    ex
+            );
         }
     }
 
