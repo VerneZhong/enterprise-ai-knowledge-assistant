@@ -5,6 +5,8 @@ import com.verne.knowledge.parser.ParsedDocument;
 import com.verne.knowledge.parser.TikaDocumentParser;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
@@ -19,11 +21,12 @@ public class TikaDocumentParserTest {
     private final DocumentParser parser = new TikaDocumentParser();
 
     @Test
-    void shouldExtractTextFromPdf() {
+    void shouldExtractTextFromPdf() throws IOException {
 
         Path filePath = Path.of("src/test/resources/sample.pdf");
+        String fileName = filePath.getFileName().toString();
 
-        ParsedDocument result = parser.parse(filePath);
+        ParsedDocument result = parser.parse(Files.newInputStream(filePath), fileName);
 
         assertThat(result.text()).isNotBlank();
         assertThat(result.contentType()).contains("pdf");
@@ -31,11 +34,12 @@ public class TikaDocumentParserTest {
     }
 
     @Test
-    void shouldExtractTextFromDocx() {
+    void shouldExtractTextFromDocx() throws IOException {
 
         Path filePath = Path.of("src/test/resources/sample.docx");
+        String fileName = filePath.getFileName().toString();
 
-        ParsedDocument result = parser.parse(filePath);
+        ParsedDocument result = parser.parse(Files.newInputStream(filePath), fileName);
 
         assertThat(result.text()).isNotBlank();
         assertThat(result.contentType()).contains("wordprocessingml");

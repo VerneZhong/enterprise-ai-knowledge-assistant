@@ -7,17 +7,17 @@ package com.verne.knowledge.enums;
  * @since 2026-12-24
  */
 public enum DocumentStatus {
-    // 文档已创建但未上传
+    // ドキュメント作成済み、まだアップロードされていない状態
     DRAFT,
-    // 已上传
+    // ドキュメントがアップロードされ、処理待ちの状態
     UPLOADED,
-    // 正在解析
+    // ドキュメントの解析中
     PARSING,
-    // 文本解析完成
+    // ドキュメントの解析が完了し、テキスト抽出や要約生成などの処理が完了した状態
     PARSED,
-    // 已完成向量索引
+    // ドキュメントのベクトルインデックスが完了した状態
     INDEXED,
-    // 处理失败
+    // ドキュメントの処理が失敗した状態
     FAILED;
 
     public boolean canTransitionTo(DocumentStatus target) {

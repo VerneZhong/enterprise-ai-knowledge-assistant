@@ -16,7 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * TikaDocumentParser 使用 Apache Tika 解析文档内容，支持多种文档格式。
+ * TikaDocumentParser Apache Tikaを使用してドキュメントの内容を解析する。多様なドキュメント形式に対応している。
  *
  * @author Verne
  * @since 2026-12-28
@@ -25,7 +25,7 @@ import java.util.Map;
 @Component
 public class TikaDocumentParser implements DocumentParser {
 
-    // AutoDetectParser 是 Tika 提供的一个自动检测文件类型并解析的解析器
+    // AutoDetectParserは、Tikaが提供する、ファイルの種類を自動検出し、解析を行うパーサーです。
     private final AutoDetectParser parser = new AutoDetectParser();
 
     @Override
@@ -34,16 +34,16 @@ public class TikaDocumentParser implements DocumentParser {
             throw new IllegalArgumentException("inputStream must not be null");
         }
 
-        // 创建 Metadata 对象，用于存储文档的元数据
+        // ドキュメントのメタデータを格納するためのMetadataオブジェクトを作成する
         Metadata metadata = new Metadata();
 
-        // 帮助Tika识别文件类型
+        // Tikaによるファイルタイプの識別を支援する
         metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, fileName);
 
-        // -1 表示不限制提取文本的字符数
+        // -1 は、抽出するテキストの文字数に制限がないことを示します。
         BodyContentHandler handler = new BodyContentHandler(-1);
 
-        // 使用 TikaInputStream 读取文件内容，并进行解析
+        // TikaInputStreamを使用してファイルの内容を読み込み、解析を行う
         try {
 
             parser.parse(inputStream, handler, metadata, new ParseContext());
@@ -69,7 +69,7 @@ public class TikaDocumentParser implements DocumentParser {
     }
 
     private Map<String, Object> extractMetadata(Metadata metadata) {
-        // 将Metadata转换为Map<String, Object>
+        // メタデータをMap<String, Object>に変換する
         Map<String, Object> metadataMap = new HashMap<>();
 
         for (String name : metadata.names()) {

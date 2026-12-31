@@ -8,6 +8,12 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * KnowledgeDocument ドキュメントエンティティ
+ *
+ * @author Verne
+ * @since 2026-12-24
+ */
 @Setter
 @Getter
 @Entity

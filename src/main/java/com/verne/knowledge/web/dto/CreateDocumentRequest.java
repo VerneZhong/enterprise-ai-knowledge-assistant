@@ -1,6 +1,5 @@
 package com.verne.knowledge.web.dto;
 
-import com.verne.knowledge.enums.DocumentFileType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 

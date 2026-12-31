@@ -60,7 +60,7 @@ public class LocalFileStorageService implements FileStorageService {
                 Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException ex) {
-            // 文件复制失败时清理残留文件
+            // ファイルのコピーに失敗した際、残存ファイルをクリーンアップする
             try {
                 Files.deleteIfExists(target);
             } catch (IOException cleanupException) {
@@ -82,7 +82,7 @@ public class LocalFileStorageService implements FileStorageService {
                 Files.deleteIfExists(path);
             }
         } catch (IOException ignored) {
-            // 补偿清理失败不影响主异常抛出
+            // 補償処理の失敗は、主例外のスローに影響しない。
         }
     }
 

@@ -3,7 +3,7 @@ package com.verne.knowledge.parser;
 import java.util.Map;
 
 /**
- * ParsedDocument 定义统一解析结果
+ * ParsedDocument 解析結果の定義を統一する
  *
  * @author Verne
  * @since 2026-12-28

@@ -39,6 +39,12 @@ public class KnowledgeDocumentController {
     private final DocumentUploadService documentUploadService;
     private final KnowledgeDocumentProcessingService documentProcessingService;
 
+    /**
+     * ドキュメントを作成する
+     *
+     * @param request 作成リクエスト
+     * @return 作成された知識ドキュメントの応答
+     */
     @PostMapping
     public ResponseEntity<DocumentResponse> create(@Valid @RequestBody CreateDocumentRequest request) {
         KnowledgeDocument doc = new KnowledgeDocument();
@@ -48,6 +54,12 @@ public class KnowledgeDocumentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(DocumentResponse.from(saved));
     }
 
+    /**
+     * 知識ドキュメントを ID で取得する
+     *
+     * @param id 知識ドキュメント ID
+     * @return 知識ドキュメントの応答
+     */
     @GetMapping("/{id}")
     public DocumentResponse getById(@PathVariable @Positive(message = "id must be positive") Long id) {
         KnowledgeDocument doc = documentService.findById(id)
@@ -55,6 +67,13 @@ public class KnowledgeDocumentController {
         return DocumentResponse.from(doc);
     }
 
+    /**
+     * 知識ドキュメントのページングを取得する
+     *
+     * @param status   知識ドキュメントのステータス（オプション）
+     * @param pageable ぺージング情報（ページ番号、ページサイズ、ソート順など）
+     * @return 知識ドキュメントのページング応答
+     */
     @GetMapping
     public Page<DocumentResponse> page(
             @RequestParam(required = false) String status,
@@ -63,6 +82,13 @@ public class KnowledgeDocumentController {
         return documentService.pageDocuments(status, pageable).map(DocumentResponse::from);
     }
 
+    /**
+     * 知識ドキュメントを更新する
+     *
+     * @param id      知識ドキュメント ID
+     * @param request 更新リクエスト
+     * @return 更新された知識ドキュメントの応答
+     */
     @PutMapping("/{id}")
     public DocumentResponse update(
             @PathVariable @Positive(message = "id must be positive") Long id,
@@ -73,6 +99,13 @@ public class KnowledgeDocumentController {
         return DocumentResponse.from(documentService.update(id, patch));
     }
 
+    /**
+     * 更新知識ドキュメントのステータス
+     *
+     * @param id     知識ドキュメント ID
+     * @param status 新のステータス
+     * @return 更新された知識ドキュメントの応答
+     */
     @PatchMapping("/{id}/status")
     public DocumentResponse updateStatus(
             @PathVariable @Positive(message = "id must be positive") Long id,
@@ -81,12 +114,25 @@ public class KnowledgeDocumentController {
         return DocumentResponse.from(documentService.updateStatus(id, status));
     }
 
+    /**
+     * 知識ドキュメントを削除する（ソフトデリート）
+     *
+     * @param id 知識ドキュメント ID
+     * @return 无内容応答
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable @Positive Long id) {
         documentService.softDelete(id);
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * アップロードされたファイルを知識ドキュメントに関連付ける
+     *
+     * @param id   知識ドキュメント ID
+     * @param file アップロードするファイル
+     * @return 上传後の知識ドキュメント応答
+     */
     @PostMapping(value = "/{id}/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public DocumentResponse upload(
             @PathVariable @Positive(message = "id must be positive") Long id,
@@ -95,6 +141,12 @@ public class KnowledgeDocumentController {
         return DocumentResponse.from(documentUploadService.upload(id, file));
     }
 
+    /**
+     * 知識ドキュメントを処理する（例：テキスト抽出、要約生成など）
+     *
+     * @param id 知識ドキュメント ID
+     * @return 無内容応答
+     */
     @PostMapping("/{id}/process")
     public ResponseEntity<Void> process(@PathVariable @Positive Long id) {
         documentProcessingService.process(id);

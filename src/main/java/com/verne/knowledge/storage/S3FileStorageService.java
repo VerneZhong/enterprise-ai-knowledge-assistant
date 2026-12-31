@@ -16,7 +16,6 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.io.InputStream;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;

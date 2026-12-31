@@ -13,7 +13,7 @@ import software.amazon.awssdk.services.s3.S3ClientBuilder;
 import java.net.URI;
 
 /**
- * S3Client 配置 S3StorageConfig
+ * S3Client 構成 S3StorageConfig
  *
  * @author Verne
  * @since 2026-12-25

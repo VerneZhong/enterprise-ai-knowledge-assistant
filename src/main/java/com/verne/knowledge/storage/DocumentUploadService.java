@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.NoSuchElementException;
 
 /**
- * 上传业务协调 DocumentUploadService
+ * アップロードされたドキュメントを処理するサービス
  *
  * @author Verne
  * @since 2026-12-25
